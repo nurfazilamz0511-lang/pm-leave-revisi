@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Cuti{% endblock %}
+{% block breadcrumb %}Riwayat Cuti{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">ADMIN PERSONALIA</div>
+    <h1>Riwayat Cuti</h1>
+    <p>Daftar seluruh pengajuan cuti karyawan dan perkembangan persetujuannya.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <form method="GET" action="{{ url_for('riwayat_cuti') }}" class="search-form" style="display:flex;gap:10px;margin-bottom:20px;">
+    <input type="search" name="q" value="{{ q }}" placeholder="Cari nama atau NIK/username karyawan..." style="flex:1;min-width:180px;">
+    <button class="btn btn-primary" type="submit">Cari</button>
+    {% if q %}<a class="btn btn-secondary" href="{{ url_for('riwayat_cuti') }}">Reset</a>{% endif %}
+  </form>
+
+  {% if items %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Karyawan</th><th>Jenis Cuti</th><th>Periode</th><th>Jumlah</th><th>Tipe</th><th>Status</th><th>Detail</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+      <tr>
+        <td><strong>{{ item.employee_name }}</strong><br><small>{{ item.employee }}</small></td>
+        <td>{{ item.jenis_cuti or item.type }}</td>
+        <td>{{ item.start }}{% if item.start != item.end %} – {{ item.end }}{% endif %}</td>
+        <td>{{ item.days }} hari</td>
+        <td>{{ item.tipe_cuti or '-' }}</td>
+        <td><span class="status pending">{{ item.status }}</span></td>
+        <td><a class="btn btn-secondary btn-sm" href="{{ url_for('approval_detail', request_id=item.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><h3>Belum ada riwayat cuti</h3><p>{% if q %}Tidak ada pengajuan yang cocok dengan pencarian "{{ q }}".{% else %}Pengajuan cuti akan muncul di halaman ini setelah disimpan.{% endif %}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

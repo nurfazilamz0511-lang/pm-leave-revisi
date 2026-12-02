@@ -1,0 +1,188 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {{ 'Tambah Akun' if not edit else 'Edit Akun' }}
+{% endblock %}
+
+{% block breadcrumb %}
+    Kelola Akun / {{ 'Tambah Akun' if not edit else 'Edit Akun' }}
+{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+    <div>
+        <div class="eyebrow">ACCOUNT MANAGEMENT</div>
+        <h1>{{ 'Tambah Akun' if not edit else 'Edit Akun' }}</h1>
+        <p>
+            {{ 'Tambahkan akun pengguna baru dan tentukan role-nya.'
+               if not edit
+               else 'Perbarui data akun pengguna.' }}
+        </p>
+    </div>
+</section>
+
+<section class="panel">
+    <form method="POST" class="settings-form">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Username *</label>
+
+                <input
+                    type="text"
+                    name="username"
+                    value="{{ account.username if account else '' }}"
+                    placeholder="Masukkan username"
+                    autocomplete="username"
+                    {% if edit %}disabled{% else %}required{% endif %}
+                >
+
+                {% if edit %}
+                    <small>Username tidak dapat diubah.</small>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>
+                    Password {% if not edit %}*{% else %}Baru{% endif %}
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="{{ 'Masukkan password' if not edit else 'Kosongkan jika tidak diubah' }}"
+                    autocomplete="{{ 'new-password' }}"
+                    {% if not edit %}required{% endif %}
+                >
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Nama Lengkap *</label>
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ account.name if account else '' }}"
+                    placeholder="Masukkan nama lengkap"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>NIK</label>
+                <input
+                    type="text"
+                    name="nik"
+                    value="{{ account.nik or '' if account else '' }}"
+                    placeholder="Masukkan NIK karyawan"
+                >
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Email</label>
+                <input
+                    type="email"
+                    name="email"
+                    value="{{ account.email if account else '' }}"
+                    placeholder="nama@palma.local"
+                >
+            </div>
+
+            <div class="form-group">
+                <label>No. Telepon</label>
+                <input
+                    type="text"
+                    name="phone"
+                    value="{{ account.phone if account else '' }}"
+                    placeholder="Masukkan nomor telepon"
+                >
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Departemen *</label>
+                <input
+                    type="text"
+                    name="department"
+                    value="{{ account.department if account else '' }}"
+                    placeholder="Contoh: IT, Produksi, Personalia"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Jabatan *</label>
+                <input
+                    type="text"
+                    name="position"
+                    value="{{ account.position if account else '' }}"
+                    placeholder="Masukkan jabatan"
+                    required
+                >
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Role Pengguna *</label>
+
+                <select name="role" required>
+                    {% for role in [
+                        'Employee',
+                        'Foreman',
+                        'Kepala',
+                        'Mandor',
+                        'Manager',
+                        'HR',
+                        'Admin Personalia',
+                        'Admin',
+                        'Super Admin'
+                    ] %}
+                        <option
+                            value="{{ role }}"
+                            {% if account and account.role == role %}
+                                selected
+                            {% elif not account and role == 'Employee' %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ role }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Jatah Cuti Tahunan (hari)</label>
+                <input
+                    type="number"
+                    min="0"
+                    name="annual_leave_quota"
+                    value="{{ account.annual_leave_quota|default(12, true) if account else 12 }}"
+                >
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a
+                href="{{ url_for('manage_accounts') }}"
+                class="btn btn-secondary"
+            >
+                Batal
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                {{ 'Simpan Akun' if not edit else 'Simpan Perubahan' }}
+            </button>
+        </div>
+
+    </form>
+</section>
+
+{% endblock %}

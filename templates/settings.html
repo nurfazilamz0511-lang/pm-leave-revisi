@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan Akun{% endblock %}
+{% block breadcrumb %}Pengaturan Akun{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <div class="eyebrow">ACCOUNT</div>
+        <h1>Pengaturan Akun</h1>
+        <p>Kelola informasi profil dan data akun Anda.</p>
+    </div>
+</section>
+
+<div class="settings-layout">
+    <section class="panel profile-card">
+        {% if account.profile_photo %}<img class="big-avatar profile-image" src="{{ url_for('static', filename='uploads/profiles/' ~ account.profile_photo) }}" alt="Foto profil">{% else %}<div class="big-avatar">{{ account.name[:1] }}</div>{% endif %}
+        <h2>{{ account.name }}</h2>
+        <p>{{ account.email }}</p>
+        <span class="role-pill">{{ account.position }}</span>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Informasi Profil</h2>
+                <p>Perbarui informasi pribadi Anda.</p>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="settings-form">
+            <div class="form-group"><label>Foto Profil (PNG/JPG/WEBP, maks. 5 MB)</label><input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" name="name" value="{{ account.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" value="{{ account.username }}" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ account.email }}" required>
+                </div>
+                <div class="form-group">
+                    <label>No. Telepon</label>
+                    <input type="text" name="phone" value="{{ account.phone }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Departemen</label>
+                    <input type="text" value="{{ account.department }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Jabatan</label>
+                    <input type="text" value="{{ account.position }}" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+                <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Batal</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

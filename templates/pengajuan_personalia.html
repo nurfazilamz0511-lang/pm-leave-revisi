@@ -1,0 +1,570 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Pengajuan Cuti</h1>
+        <p>Form pengajuan cuti karyawan oleh Admin Personalia.</p>
+    </div>
+</div>
+
+<style>
+.personalia-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.personalia-card {
+    background: var(--card-bg, #fff);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.personalia-card h3 {
+    margin: 0 0 16px;
+}
+
+.personalia-form label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.personalia-form input,
+.personalia-form select,
+.personalia-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: #1e293b;
+    font: inherit;
+}
+
+.personalia-field {
+    margin-bottom: 16px;
+}
+
+.personalia-search {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+}
+
+.personalia-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.personalia-primary {
+    color: white;
+    background: #2563eb;
+}
+
+.personalia-secondary {
+    color: #334155;
+    background: #e2e8f0;
+}
+
+.leave-type-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.leave-type-card {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.leave-type-card h4 {
+    margin: 0 0 10px;
+    font-size: 14px;
+}
+
+.leave-type-card strong {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.leave-type-card p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.type-cut {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #166534;
+}
+
+.type-mixed {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.type-unpaid {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.personalia-table-wrap {
+    overflow-x: auto;
+}
+
+.personalia-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.personalia-table th,
+.personalia-table td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+.personalia-table th {
+    background: #f8fafc;
+}
+
+.employee-info {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 16px;
+}
+
+.employee-info p {
+    margin: 5px 0;
+}
+
+.personalia-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.approver-section {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 6px 0 18px;
+}
+
+.approver-section h4 {
+    margin: 0 0 14px;
+    font-size: 15px;
+}
+
+.approver-note {
+    font-size: 12px;
+    color: #64748b;
+    margin: -6px 0 14px;
+}
+
+@media (max-width: 700px) {
+    .personalia-grid,
+    .leave-type-cards {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<!-- 1. PENCARIAN KARYAWAN -->
+<div class="personalia-card">
+    <h3>Cari Karyawan</h3>
+
+    <form method="GET"
+          action="{{ url_for('pengajuan_personalia') }}"
+          class="personalia-form">
+
+        <div class="personalia-field">
+            <label for="nik">NIK Karyawan</label>
+
+            <div class="personalia-search">
+                <input type="text"
+                       id="nik"
+                       name="nik"
+                       placeholder="Masukkan NIK karyawan..."
+                       value="{{ nik or '' }}"
+                       required>
+
+                <button class="personalia-btn personalia-primary"
+                        type="submit">
+                    Cari
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {% if employee %}
+    <div class="employee-info">
+        <p><strong>Nama:</strong> {{ employee.name or '-' }}</p>
+        <p><strong>NIK:</strong> {{ employee.nik or '-' }}</p>
+        <p><strong>Jabatan:</strong> {{ employee.position or '-' }}</p>
+        <p><strong>Departemen:</strong> {{ employee.department or '-' }}</p>
+    </div>
+    {% elif nik %}
+    <p>Data karyawan dengan NIK tersebut tidak ditemukan.</p>
+    {% endif %}
+</div>
+
+<!-- 2. FORM PENGAJUAN CUTI -->
+<div class="personalia-card">
+    <h3>Form Pengajuan Cuti</h3>
+
+    {% if employee %}
+    <form method="POST"
+          action="{{ url_for('pengajuan_personalia') }}"
+          class="personalia-form">
+
+        <input type="hidden" name="nik" value="{{ employee.nik }}">
+            <div class="personalia-field">
+                <label for="jenis_cuti">Jenis Cuti</label>
+                <select name="jenis_cuti" id="jenis_cuti" required>
+                    <option value="">Pilih jenis cuti</option>
+                    <option value="Cuti Khusus">Cuti Khusus</option>
+                    <option value="Cuti Tahunan">Cuti Tahunan</option>
+                    <option value="Sakit">Sakit</option>
+                </select>
+            </div>
+
+            <div class="personalia-field">
+                <label for="start_date">From — Tanggal Mulai</label>
+                <input type="date"
+                       name="start_date"
+                       id="start_date"
+                       required>
+            </div>
+
+            <div class="personalia-field">
+                <label for="end_date">To — Tanggal Selesai</label>
+                <input type="date"
+                       name="end_date"
+                       id="end_date"
+                       required>
+            </div>
+
+            <div class="personalia-field">
+                <label for="tgl_masuk">Tanggal Masuk Kembali</label>
+                <input type="date"
+                       name="tgl_masuk"
+                       id="tgl_masuk"
+                       readonly
+                       required>
+            </div>
+
+            <div class="personalia-field">
+                <label for="jumlah_cuti">Jumlah Cuti (hari)</label>
+                <input type="number"
+                       id="jumlah_cuti"
+                       name="jumlah_cuti"
+                       min="1"
+                       placeholder="Dihitung otomatis"
+                       readonly
+                       required>
+            </div>
+
+          
+        <div class="personalia-field">
+            <label for="alasan">Alasan Cuti</label>
+            <textarea name="alasan"
+                      id="alasan"
+                      rows="3"
+                      required
+                      placeholder="Masukkan alasan cuti..."></textarea>
+        </div>
+
+
+        <!-- 3. MENYETUJUI: PILIH SATU ATASAN -->
+
+    <div class="approver-section">
+    <div class="personalia-field">
+        <label for="menyetujui_nama">Menyetujui</label>
+        <select name="menyetujui_nama"
+                id="menyetujui_nama"
+                required>
+            <option value="">-- Pilih Menyetujui --</option>
+
+            {% for person in approvers.foremen %}
+            <option value="{{ person.name }}||Foreman">
+                {{ person.name }} (Foreman)
+            </option>
+            {% endfor %}
+
+            {% for person in approvers.kepala %}
+            <option value="{{ person.name }}||Kepala">
+                {{ person.name }} (Kepala)
+            </option>
+            {% endfor %}
+
+            {% for person in approvers.mandor %}
+            <option value="{{ person.name }}||Mandor">
+                {{ person.name }} (Mandor)
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+
+<!-- 4. MENGETAHUI -->
+<div class="approver-section">
+    <h4>Mengetahui</h4>
+    <p class="approver-note">
+        Pilih Manager atau HR yang mengetahui pengajuan cuti.
+    </p>
+
+    <div class="personalia-field">
+        <select name="mengetahui_manager"
+                id="mengetahui_manager"
+                required>
+            <option value="">-- Pilih Nama --</option>
+
+            {% for person in approvers.managers %}
+            <option value="{{ person.name }}">
+                {{ person.name }} (Manager)
+            </option>
+            {% endfor %}
+
+            {% for person in approvers.hrs %}
+            <option value="{{ person.name }}">
+                {{ person.name }} (HR)
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+
+        <!-- 5. TIPE CUTI -->
+        <div class="tipe-cuti-section">
+            <h3>Tipe Cuti </h3>
+
+            <div class="leave-type-cards">
+
+                <!-- CUTI -->
+                <div class="leave-type-card type-cut">
+                    <h4>Cuti</h4> 
+                    <strong id="card-cuti">{{ sisa_cuti if sisa_cuti is not none else 12 }} hari</strong>
+                </div>
+
+                <!-- CUTI DAN UNPAID -->
+                <div class="leave-type-card type-mixed">
+                    <h4>Cuti &amp; Unpaid</h4>
+                    <strong id="card-campuran">0 hari</strong>
+                    <p id="detail-campuran">0 hari cuti + 0 hari unpaid</p>
+                </div>
+
+                <!-- UNPAID -->
+                <div class="leave-type-card type-unpaid">
+                    <h4>Unpaid</h4>
+                    <strong id="card-unpaid">{{ unpaid_total|default(0) }} hari</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+ 
+        <!-- 6. TOMBOL AKSI -->
+        <div class="personalia-actions">
+            <a class="personalia-btn personalia-secondary"
+               href="{{ url_for('pengajuan_personalia') }}">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="personalia-btn personalia-primary">
+                Oke
+            </button>
+        </div>
+    </form>
+
+    {% else %}
+    <p>Cari NIK karyawan terlebih dahulu untuk membuka formulir pengajuan cuti.</p>
+    {% endif %}
+</div>
+
+<!-- 7. RIWAYAT PENGAJUAN -->
+<div class="personalia-card">
+    <h3>Riwayat Pengajuan</h3>
+
+    {% if employee %}
+    <p>
+        Riwayat pengajuan untuk <strong>{{ employee.name }}</strong>
+        — NIK {{ employee.nik }}.
+    </p>
+
+    <div class="personalia-table-wrap">
+        <table class="personalia-table">
+            
+        <thead>
+            <tr>
+                <th>Tanggal Pengajuan</th>
+                <th>Jenis Cuti</th>
+                <th>Tipe Cuti</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Jumlah Hari</th>
+                <th>Hari Cuti</th>
+                <th>Hari Unpaid</th>
+                <th>Sisa Cuti</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+
+         <tbody>
+            {% for item in leave_history %}
+            <tr>
+                <td>{{ item.created or '-' }}</td>
+                <td>{{ item.jenis_cuti or item.type or '-' }}</td>
+                <td>{{ item.tipe_cuti or '-' }}</td>
+                <td>{{ item.start or '-' }}</td>
+                <td>{{ item.end or '-' }}</td>
+                <td>{{ item.days or 0 }}</td>
+                <td>{{ item.cuti_days if item.cuti_days is not none else 0 }}</td>
+                <td>{{ item.unpaid_days if item.unpaid_days is not none else 0 }}</td>
+                <td>{{ item.sisa_cuti if item.sisa_cuti is not none else '-' }}</td>
+                <td>{{ item.status or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10" style="text-align:center">
+                    Belum ada riwayat pengajuan untuk NIK ini.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <p>Cari NIK untuk melihat riwayat pengajuan karyawan.</p>
+    {% endif %}
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const startInput = document.getElementById("start_date");
+    const endInput = document.getElementById("end_date");
+    const returnInput = document.getElementById("tgl_masuk");
+    const daysInput = document.getElementById("jumlah_cuti");
+    const jenisInput = document.getElementById("jenis_cuti");
+
+    const cardCuti = document.getElementById("card-cuti");
+    const cardCampuran = document.getElementById("card-campuran");
+    const cardUnpaid = document.getElementById("card-unpaid");
+    const detailCampuran = document.getElementById("detail-campuran");
+
+    if (!startInput || !endInput || !daysInput) return;
+
+    // Nilai ini berasal dari perhitungan riwayat yang sudah Disetujui di server.
+    const saldoTersedia = Number({{ sisa_cuti|default(12)|tojson }});
+    const unpaidSebelumnya = Number({{ unpaid_total|default(0)|tojson }});
+
+    function formatDate(date) {
+        return date.getFullYear() + "-" +
+            String(date.getMonth() + 1).padStart(2, "0") + "-" +
+            String(date.getDate()).padStart(2, "0");
+    }
+
+    function renderCards(cutiSisa, campuran, unpaid, cutiCampuran, unpaidCampuran) {
+        cardCuti.textContent = Math.max(0, cutiSisa) + " hari";
+        cardCampuran.textContent = campuran + " hari";
+        detailCampuran.textContent =
+            cutiCampuran + " hari cuti + " + unpaidCampuran + " hari unpaid";
+        cardUnpaid.textContent = Math.max(0, unpaid) + " hari";
+    }
+
+    function resetKartu() {
+        renderCards(saldoTersedia, 0, unpaidSebelumnya, 0, 0);
+    }
+
+    function hitungPengajuan() {
+        endInput.setCustomValidity("");
+
+        if (!startInput.value || !endInput.value) {
+            daysInput.value = "";
+            returnInput.value = "";
+            resetKartu();
+            return;
+        }
+
+        const mulai = new Date(startInput.value + "T12:00:00");
+        const selesai = new Date(endInput.value + "T12:00:00");
+
+        if (selesai < mulai) {
+            daysInput.value = "";
+            returnInput.value = "";
+            resetKartu();
+            endInput.setCustomValidity(
+                "Tanggal selesai tidak boleh sebelum tanggal mulai."
+            );
+            endInput.reportValidity();
+            return;
+        }
+
+        // Mengikuti aturan jumlah hari kalender inklusif yang dipakai backend.
+        const jumlahHari = Math.round(
+            (selesai - mulai) / 86400000
+        ) + 1;
+
+        daysInput.value = jumlahHari;
+
+        const masuk = new Date(selesai);
+        masuk.setDate(masuk.getDate() + 1);
+        returnInput.value = formatDate(masuk);
+
+        // Semua jenis cuti (Tahunan, Khusus, dan Sakit) memakai saldo yang sama.
+        const cutiDipakai = Math.min(jumlahHari, Math.max(saldoTersedia, 0));
+        const unpaidBaru = jumlahHari - cutiDipakai;
+        const saldoAkhir = Math.max(0, saldoTersedia - cutiDipakai);
+
+        // Kotak Cuti menampilkan sisa saldo; kotak Unpaid mengakumulasi unpaid
+        // yang telah disetujui ditambah perkiraan unpaid dari pengajuan ini.
+        const isCampuran = cutiDipakai > 0 && unpaidBaru > 0;
+        renderCards(
+            saldoAkhir,
+            isCampuran ? jumlahHari : 0,
+            unpaidSebelumnya + unpaidBaru,
+            isCampuran ? cutiDipakai : 0,
+            isCampuran ? unpaidBaru : 0
+        );
+    }
+
+    startInput.addEventListener("change", hitungPengajuan);
+    endInput.addEventListener("change", hitungPengajuan);
+    if (jenisInput) jenisInput.addEventListener("change", hitungPengajuan);
+
+    resetKartu();
+    hitungPengajuan();
+});
+</script>
+ 
+
+{% endblock %}

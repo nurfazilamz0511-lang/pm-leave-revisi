@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Approval Cuti</h1>
+        <p>Daftar pengajuan cuti yang menunggu persetujuan Anda.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>Daftar Pengajuan Menunggu Persetujuan</h3>
+
+    {% if queue %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nama Karyawan</th>
+                    <th>Jenis Cuti</th>
+                    <th>Tanggal Mulai</th>
+                    <th>Sampai Tanggal</th>
+                    <th>Jumlah Cuti</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in queue %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        {{ item.get('employee_name', item.get('nama', '-')) }}
+                    </td>
+
+                    <td>
+                        {{ item.get('jenis_cuti', item.get('type', '-')) }}
+                    </td>
+
+                    <td>
+                        {{ item.get('start', item.get('start_date', '-')) }}
+                    </td>
+
+                    <td>
+                        {{ item.get('end', item.get('end_date', '-')) }}
+                    </td>
+
+                    <td>
+                        {{ item.get('days', item.get('jumlah_cuti', 0)) }} hari
+                    </td>
+
+                    <td>
+                        <span class="status-badge">
+                            {{ item.get('status', 'Menunggu Persetujuan') }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+
+                            <a
+                                href="{{ url_for('approval_detail', request_id=item.get('id')) }}"
+                                class="btn btn-primary"
+                            >
+                                Lihat Detail
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('process_approval', request_id=item.get('id'), action='approve') }}"
+                                onsubmit="return confirm('Apakah Anda yakin ingin menyetujui pengajuan cuti ini?');"
+                            >
+                                <button type="submit" class="btn btn-primary">
+                                    Setujui
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('process_approval', request_id=item.get('id'), action='reject') }}"
+                                onsubmit="return confirm('Apakah Anda yakin ingin menolak pengajuan cuti ini?');"
+                            >
+                                <button type="submit" class="btn btn-danger">
+                                    Tolak
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <p>Tidak ada pengajuan cuti yang menunggu persetujuan Anda.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
